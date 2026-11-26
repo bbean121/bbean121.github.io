@@ -1,0 +1,42 @@
+---
+import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
+import { site, href } from '../lib/site.mjs';
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+const { title = '', description = site.description, active = '', studio = false, noindex = false } = Astro.props;
+const pageTitle = title ? `${title} · ${site.title}` : `${site.title} · ${site.subtitle}`;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f9f8" />
+    <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
+    <title>{pageTitle}</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={pageTitle} /><meta property="og:description" content={description} /><meta property="og:type" content="website" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={`${site.title} RSS`} href={href('rss.xml')} />
+    <script is:inline>try{const t=localStorage.getItem('zhixing-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+  </head>
+  <body data-base={href()}>
+    <a href="#main" class="skip-link">跳到正文</a>
+    <Header active={active} studio={studio} />
+    <slot />
+    <footer class="site-footer"><div class="footer-inner"><span>© {site.startYear} {site.title}<span class="footer-dot">·</span>{site.motto}</span><div><span class="footer-note">用文字记录，用时间沉淀</span><a href={href('rss.xml')} aria-label="订阅 RSS"><Icon name="rss" size={15} /><span>RSS 订阅</span></a></div></div></footer>
+    <button class="back-to-top icon-button" aria-label="回到顶部" hidden><Icon name="up" /></button>
+    <dialog id="search-dialog" class="search-dialog" aria-label="搜索文章">
+      <div class="search-field"><Icon name="search" size={22} /><input id="search-input" type="search" placeholder="搜索文章、标签或关键词…" autocomplete="off" aria-label="搜索关键词" /><button class="kbd search-close" aria-label="关闭搜索">Esc</button></div>
+      <div id="search-results" class="search-results" aria-live="polite"><p class="search-placeholder">输入关键词，找到那些值得回看的记录。</p></div>
+      <div class="search-footer"><span>搜索标题、正文与标签</span><kbd>Ctrl / ⌘ K</kbd></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <script src="../scripts/global.js"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro';
+import { href, dateLabel } from '../lib/site.mjs';
+const { post, index = 0 } = Astro.props;
+---
+<article class:list={['post-card', { 'post-pinned': post.pinned }]} data-post-card data-category={post.category} data-tags={JSON.stringify(post.tags)} data-date={post.date} data-pinned={String(post.pinned)} data-index={index}>
+  <div class="post-topline"><a class="category-label" href={href(`?category=${encodeURIComponent(post.category)}`)}>{post.category}</a>{post.pinned && <span class="pinned-label"><Icon name="pin" size={12} />置顶</span>}<span class="post-date">{dateLabel(post.date)}</span></div>
+  <h2><a href={href(`posts/${post.slug}/`)}>{post.title}</a></h2>
+  <p class="post-excerpt">{post.excerpt}</p>
+  <div class="post-bottomline"><div class="post-tags">{post.tags.slice(0, 3).map(tag => <a href={href(`?tag=${encodeURIComponent(tag)}`)}><span>#</span> {tag}</a>)}</div><a class="read-link" href={href(`posts/${post.slug}/`)}><span>{post.minutes} 分钟阅读</span><Icon name="chevron" size={15} /></a></div>
+</article>

@@ -1,0 +1,21 @@
+---
+import { site, href } from '../lib/site.mjs';
+import { getPosts, getCategories, getTags } from '../lib/posts.mjs';
+import Icon from './Icon.astro';
+const posts = getPosts();
+const categories = getCategories(posts);
+const tags = getTags(posts);
+---
+<aside class="sidebar" aria-label="博客信息">
+  <section class="panel profile-panel">
+    <div class="profile-cover"><span></span><span></span><span></span></div>
+    <div class="profile-content"><div class="avatar">{site.avatarText}<span class="avatar-leaf"><Icon name="leaf" size={12} /></span></div><h2>{site.author}</h2><p class="profile-bio">{site.bio}</p>
+      <div class="profile-stats"><a href={href('archives/')}><strong>{posts.length}</strong><span>文章</span></a><a href={href('categories/')}><strong>{categories.length}</strong><span>分类</span></a><a href={href('categories/#tags')}><strong>{tags.length}</strong><span>标签</span></a></div>
+      <div class="profile-social">{site.github && <a href={site.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Icon name="github" size={18} /></a>}{site.email && <a href={`mailto:${site.email}`} aria-label="电子邮件"><Icon name="mail" size={18} /></a>}<a href={href('rss.xml')} aria-label="RSS 订阅"><Icon name="rss" size={18} /></a><a href={href('about/')} class="about-link">关于这个博客<Icon name="chevron" size={13} /></a></div>
+    </div>
+  </section>
+  <section class="panel notice-panel"><h3><Icon name="leaf" size={17} />一小块自留地</h3><p>这里存放学习的碎片、实践的心得，和一些尚未成熟的想法。</p><p class="notice-sign">保持好奇，慢慢生长。</p></section>
+  <section class="panel sidebar-section"><h3><Icon name="folder" size={17} />文章分类<a href={href('categories/')} aria-label="查看所有分类"><Icon name="chevron" size={15} /></a></h3><div class="category-list">{categories.map((category, index) => <a href={href(`?category=${encodeURIComponent(category.name)}`)}><span class={`category-symbol symbol-${index % 4}`}><Icon name={['code', 'spark', 'folder', 'pen'][index % 4]} size={15} /></span><span>{category.name}</span><span class="category-count">{category.count}</span></a>)}</div></section>
+  <section class="panel sidebar-section"><h3><Icon name="tag" size={17} />标签云</h3><div class="tag-cloud">{tags.slice(0, 14).map(tag => <a href={href(`?tag=${encodeURIComponent(tag.name)}`)}>{tag.name}</a>)}</div></section>
+  <div class="sidebar-bottom"><Icon name="book" size={15} /><span>写作，是与自己的漫长对话。</span></div>
+</aside>

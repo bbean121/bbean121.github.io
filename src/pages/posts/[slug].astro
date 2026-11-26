@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts } from '../../lib/posts.mjs';
+import { renderMarkdown } from '../../lib/markdown.mjs';
+import { site, base, href, dateLabel } from '../../lib/site.mjs';
+export function getStaticPaths() { return getPosts().map(post => ({ params: { slug: post.slug }, props: { post } })); }
+const { post } = Astro.props;
+const { html, headings } = renderMarkdown(post.body, { base });
+const ordered = getPosts().sort((a, b) => b.date.localeCompare(a.date));
+const position = ordered.findIndex(p => p.slug === post.slug);
+const newer = ordered[position - 1]; const older = ordered[position + 1];
+---
+<Base title={post.title} description={post.excerpt}>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <main id="main" class="page-shell article-grid">
+    <div class="main-column"><a class="article-back" href={href()}><Icon name="left" size={15} />返回文章列表</a>
+      <article class="panel article-panel">
+        <header class="article-header"><a class="category-label" href={href(`?category=${encodeURIComponent(post.category)}`)}>{post.category}</a><h1>{post.title}</h1><div class="article-meta"><span><Icon name="pen" size={14} />{site.author}</span><span><Icon name="calendar" size={14} /><time datetime={post.date}>{dateLabel(post.date)}</time></span><span><Icon name="clock" size={14} />约 {post.minutes} 分钟阅读</span></div>{post.description && <p class="article-description">{post.description}</p>}</header>
+        <div class="prose article-prose" set:html={html} />
+        <div class="article-bottom"><div class="tag-cloud">{post.tags.map(tag => <a href={href(`?tag=${encodeURIComponent(tag)}`)}># {tag}</a>)}</div><div class="article-actions"><button id="copy-article-link"><Icon name="link" size={14} />复制链接</button><a href={href(`markdown/${post.slug}.md`)} download={`${post.slug}.md`}><Icon name="download" size={14} />Markdown</a><a href={href(`admin/?edit=${encodeURIComponent(post.slug)}`)}><Icon name="pen" size={14} />编辑</a></div></div>
+      </article>
+      <nav class="post-neighbors" aria-label="相邻文章">{newer ? <a href={href(`posts/${newer.slug}/`)} class="panel post-neighbor"><span>上一篇</span><strong>{newer.title}</strong></a> : <div />}{older && <a href={href(`posts/${older.slug}/`)} class="panel post-neighbor"><span>下一篇</span><strong>{older.title}</strong></a>}</nav>
+    </div>
+    <aside class="toc-sidebar"><div class="panel toc-panel"><h2><Icon name="file" size={16} />文章目录</h2>{headings.length ? <ol class="toc-links">{headings.map(heading => <li><a href={`#${encodeURIComponent(heading.id)}`} data-depth={heading.depth}>{heading.text}</a></li>)}</ol> : <p class="toc-footer">这一篇，适合一口气读完。</p>}<div class="toc-footer">慢慢阅读，细细思考。</div></div></aside>
+  </main>
+  <script src="../../scripts/article.js"></script>
+</Base>

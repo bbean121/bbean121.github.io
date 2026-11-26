@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+import { site, href } from '../lib/site.mjs';
+const { active = '', studio = false } = Astro.props;
+const nav = [{ path: '', label: '首页', id: 'home' }, { path: 'archives/', label: '归档', id: 'archives' }, { path: 'categories/', label: '分类', id: 'categories' }, { path: 'about/', label: '关于', id: 'about' }];
+---
+<header class="site-header">
+  <div class="header-inner">
+    <a href={href()} class="brand" aria-label={`${site.title}首页`}><span class="brand-mark"><Icon name="book" size={23} /></span><span class="brand-title">{site.title}<span class="brand-divider">/</span><small>{site.subtitle}</small></span></a>
+    <nav class="desktop-nav" aria-label="主导航">{nav.map(item => <a href={href(item.path)} class:list={{ active: active === item.id }} aria-current={active === item.id ? 'page' : undefined}>{item.label}</a>)}</nav>
+    <div class="header-actions">
+      <button class="icon-button search-toggle" aria-label="搜索文章" title="搜索文章（Ctrl / ⌘ K）"><Icon name="search" /></button>
+      <button class="icon-button theme-toggle" aria-label="切换深色模式" title="切换主题"><span class="sun-icon"><Icon name="sun" /></span><span class="moon-icon"><Icon name="moon" /></span></button>
+      <span class="header-separator"></span>
+      <a href={href('admin/')} class:list={['button', 'button-primary', 'write-button', { 'is-current': studio }]}><Icon name="pen" size={16} /><span>写文章</span></a>
+      <button class="icon-button mobile-menu-toggle" aria-label="展开导航" aria-expanded="false"><Icon name="menu" /></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" aria-label="手机导航" hidden>{nav.map(item => <a href={href(item.path)} aria-current={active === item.id ? 'page' : undefined}>{item.label}</a>)}</nav>
+</header>
