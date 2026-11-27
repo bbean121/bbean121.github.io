@@ -68,7 +68,7 @@ GitHub Pages 支持直接从仓库发布静态网站。免费账户可以使用�
 
 部署工作流已经写好，会根据 Pages 配置自动设置站点 origin 和路径前缀，同时兼容用户主页站点与 `/仓库名/` 项目站点。无需手动改每个链接。参见 [Astro 官方部署说明](https://docs.astro.build/en/guides/deploy/github/)。
 
-当前未配置你的 GitHub 账户和仓库，因此这份项目不代表已经部署到你的 GitHub Pages。
+当前部署目标为 `bbean121/bbean121.github.io`，访问地址为 [https://bbean121.github.io/](https://bbean121.github.io/)。写作台已预填该仓库。首次部署需要仓库所有者完成 GitHub 授权，部署状态以仓库 Actions 和 Pages 返回的结果为准。
 
 ### 用命令行推送
 
