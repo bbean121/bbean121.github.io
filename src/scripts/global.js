@@ -12,12 +12,27 @@ document.querySelector('.theme-toggle')?.addEventListener('click', () => {
   try { localStorage.setItem('zhixing-theme', theme); } catch {}
   document.querySelector('.theme-toggle').setAttribute('aria-label', `切换${theme === 'dark' ? '浅色' : '深色'}模式`);
 });
-document.querySelector('.mobile-menu-toggle')?.addEventListener('click', event => {
-  const button = event.currentTarget; const nav = document.querySelector('.mobile-nav');
-  nav.hidden = !nav.hidden; button.setAttribute('aria-expanded', String(!nav.hidden));
+const blogMenu = document.querySelector('#blog-menu');
+const menuToggle = document.querySelector('#menu-toggle');
+menuToggle?.addEventListener('click', () => {
+  if (blogMenu.open) blogMenu.close();
+  else { blogMenu.showModal(); menuToggle.setAttribute('aria-expanded', 'true'); }
 });
+document.querySelector('.menu-close')?.addEventListener('click', () => blogMenu.close());
+blogMenu?.addEventListener('close', () => menuToggle.setAttribute('aria-expanded', 'false'));
+blogMenu?.addEventListener('click', event => {
+  if (event.target !== blogMenu) return;
+  const rect = blogMenu.getBoundingClientRect();
+  if (event.clientX > rect.right || event.clientX < rect.left || event.clientY < rect.top || event.clientY > rect.bottom) blogMenu.close();
+});
+blogMenu?.querySelectorAll('a[href]').forEach(link => link.addEventListener('click', () => blogMenu.close()));
 const topButton = document.querySelector('.back-to-top');
-window.addEventListener('scroll', () => { topButton.hidden = window.scrollY < 600; }, { passive: true });
+function updateScrollState() {
+  document.body.classList.toggle('page-scrolled', window.scrollY > 70);
+  topButton.hidden = window.scrollY < 200;
+}
+window.addEventListener('scroll', updateScrollState, { passive: true });
+updateScrollState();
 topButton?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }));
 
 const dialog = document.querySelector('#search-dialog');
@@ -35,6 +50,7 @@ async function loadIndex() {
   return indexPromise;
 }
 function openSearch() {
+  if (blogMenu?.open) blogMenu.close();
   if (!dialog.open) dialog.showModal();
   input.focus(); loadIndex().catch(() => {});
 }

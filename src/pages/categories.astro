@@ -1,9 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import Sidebar from '../components/Sidebar.astro';
 import Icon from '../components/Icon.astro';
 import { getCategories, getTags } from '../lib/posts.mjs';
 import { href } from '../lib/site.mjs';
 const categories = getCategories(); const tags = getTags();
 ---
-<Base title="分类与标签" active="categories"><main id="main" class="page-shell home-grid"><div class="main-column"><div class="page-intro"><span class="eyebrow"><span></span>让知识，各得其所</span><h1>分类与标签</h1><p>从感兴趣的方向开始，发现更多相互连接的想法。</p></div><div class="category-grid">{categories.map((category, i) => <a href={href(`?category=${encodeURIComponent(category.name)}`)} class="panel category-card"><span class={`category-symbol symbol-${i % 4}`}><Icon name={['code', 'spark', 'folder', 'pen'][i % 4]} size={22} /></span><div><h2>{category.name}</h2><p>{category.count} 篇文章</p></div><Icon name="chevron" size={16} /></a>)}</div><section id="tags" class="panel content-panel all-tags"><h2 class="section-title">所有标签</h2><div class="tag-cloud">{tags.map(tag => <a href={href(`?tag=${encodeURIComponent(tag.name)}`)}>{tag.name}<span>{tag.count}</span></a>)}</div></section></div><Sidebar /></main></Base>
+<Base title="分类与标签" active="categories"><main id="main" class="page-shell home-grid"><div class="main-column"><div class="page-intro"><span class="eyebrow"><span></span>让知识，各得其所</span><h1>分类与标签</h1><p>从感兴趣的方向开始，发现更多相互连接的想法。</p></div><div class="category-grid">{categories.map((category, i) => <a href={href(`?category=${encodeURIComponent(category.name)}`)} class="panel category-card"><span class={`category-symbol symbol-${i % 4}`}><Icon name={['code', 'spark', 'folder', 'pen'][i % 4]} size={22} /></span><div><h2>{category.name}</h2><p>{category.count} 篇文章</p></div><Icon name="chevron" size={16} /></a>)}</div><section id="tags" class="panel content-panel all-tags"><h2 class="section-title">所有标签</h2><div class="tag-cloud">{tags.map(tag => <a href={href(`?tag=${encodeURIComponent(tag.name)}`)}>{tag.name}<span>{tag.count}</span></a>)}</div></section></div></main></Base>

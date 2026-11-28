@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Sidebar from '../components/Sidebar.astro';
 import PostCard from '../components/PostCard.astro';
 import Icon from '../components/Icon.astro';
 import { getPosts, getCategories } from '../lib/posts.mjs';
@@ -10,20 +9,14 @@ const categories = getCategories(posts);
 <Base active="home">
   <main id="main" class="page-shell home-grid">
     <div class="main-column">
-      <section class="welcome">
-        <div class="welcome-copy"><span class="eyebrow"><span></span>记录 · 思考 · 分享</span><h1>在代码与生活之间，<br />记录每一次<span class="green-word">生长<span class="word-underline"></span></span>。</h1><p>把零散的知识连成线，把走过的路写成诗。<br class="desktop-break" />这里是我的技术手记，也是一座慢慢生长的知识花园。</p></div>
-        <div class="welcome-art" aria-hidden="true"><div class="art-grid"></div><div class="art-orbit"></div><div class="art-bracket bracket-left">{`{`}</div><div class="art-bracket bracket-right">{`}`}</div><svg class="plant" viewBox="0 0 160 190" fill="none"><path d="M78 166C77 120 83 76 109 35" stroke="#408c70" stroke-width="2.5"/><path d="M87 114C58 113 43 97 39 78C67 75 85 90 87 114Z" fill="#b6d9c9" stroke="#75ad93"/><path d="M84 127C109 130 130 114 135 94C109 87 88 102 84 127Z" fill="#5d9f7e"/><path d="M95 81C77 79 64 64 65 46C87 47 98 64 95 81Z" fill="#82b99e"/><path d="M100 65C120 67 134 53 138 37C118 33 104 45 100 65Z" fill="#c9e0d3" stroke="#81b297"/><path d="M109 37C105 20 113 8 127 4C132 21 122 34 109 37Z" fill="#4a8a6c"/><path d="M60 161h41l-6 24H66Z" fill="#e1eae5" stroke="#a9c4b4"/><path d="M56 160h49v6H56Z" fill="#eef3ef" stroke="#a9c4b4"/></svg><span class="art-caption">keep learning, keep growing.</span><span class="art-spark spark-one">+</span><span class="art-spark spark-two">+</span></div>
-      </section>
-      <section class="article-section" aria-label="文章列表">
-        <div class="section-heading"><div><h2 id="feed-title">最新文章</h2><span id="post-count">共 {posts.length} 篇</span></div><label class="sort-label"><span class="sr-only">文章排序</span><select id="post-sort"><option value="newest">最近发布</option><option value="oldest">最早发布</option></select><Icon name="chevronDown" size={14} /></label></div>
-        <div class="filter-tabs" role="group" aria-label="按分类筛选"><button data-category-filter="" class="active">全部文章</button>{categories.map(category => <button data-category-filter={category.name}>{category.name}</button>)}<button id="clear-tag" class="tag-filter-clear" hidden></button></div>
+      <section id="posts" class="article-section" aria-label="文章列表">
+        <div class="section-heading feed-controls"><div><h2 id="feed-title">最新文章</h2><span id="post-count">共 {posts.length} 篇</span></div><label class="sort-label"><span class="sr-only">文章排序</span><select id="post-sort"><option value="newest">最近发布</option><option value="oldest">最早发布</option></select><Icon name="chevronDown" size={14} /></label></div>
+        <div class="filter-tabs feed-controls" role="group" aria-label="按分类筛选"><button data-category-filter="" class="active">全部文章</button>{categories.map(category => <button data-category-filter={category.name}>{category.name}</button>)}<button id="clear-tag" class="tag-filter-clear" hidden></button></div>
         <div id="post-list" class="post-list">{posts.map((post, index) => <PostCard post={post} index={index} />)}</div>
         <div id="feed-empty" class="empty-state panel" hidden><Icon name="search" size={30} /><h3>还没有找到相关文章</h3><p>换个分类看看，新的记录也在路上。</p><button id="reset-filter" class="button button-secondary">查看全部文章</button></div>
         <nav id="pagination" class="pagination" aria-label="文章分页"></nav>
-        <div class="end-note"><span></span><Icon name="leaf" size={14} /><p>每一次记录，都是下一次出发。</p><span></span></div>
       </section>
     </div>
-    <Sidebar />
   </main>
   <script src="../scripts/feed.js"></script>
 </Base>

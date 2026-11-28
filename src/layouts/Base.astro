@@ -1,10 +1,12 @@
 ---
 import Header from '../components/Header.astro';
+import Cover from '../components/Cover.astro';
 import Icon from '../components/Icon.astro';
 import { site, href } from '../lib/site.mjs';
 import '../styles/global.css';
+import '../styles/reference-theme.css';
 import 'katex/dist/katex.min.css';
-const { title = '', description = site.description, active = '', studio = false, noindex = false } = Astro.props;
+const { title = '', description = site.description, active = '', studio = false, noindex = false, coverMeta = [], coverTags = [], toc = [] } = Astro.props;
 const pageTitle = title ? `${title} · ${site.title}` : `${site.title} · ${site.subtitle}`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
@@ -14,7 +16,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f7f9f8" />
+    <meta name="theme-color" content="#173647" />
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex,nofollow" />}
     <title>{pageTitle}</title>
@@ -23,13 +25,16 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     {canonical && <meta property="og:url" content={canonical} />}
     <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
     <link rel="alternate" type="application/rss+xml" title={`${site.title} RSS`} href={href('rss.xml')} />
-    <script is:inline>try{const t=localStorage.getItem('zhixing-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+    <script is:inline>try{document.documentElement.dataset.theme=localStorage.getItem('zhixing-theme')||'light'}catch{}</script>
   </head>
-  <body data-base={href()}>
+  <body data-base={href()} class:list={{ 'home-page': active === 'home', 'studio-page': studio }}>
     <a href="#main" class="skip-link">跳到正文</a>
-    <Header active={active} studio={studio} />
+    <div class="geometric-background" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <Header active={active} toc={toc} />
+    {!studio && <Cover home={active === 'home'} title={active === 'home' ? site.title : title || site.title} subtitle={active === 'home' ? site.motto : site.subtitle} meta={coverMeta} tags={coverTags} />}
     <slot />
-    <footer class="site-footer"><div class="footer-inner"><span>© {site.startYear} {site.title}<span class="footer-dot">·</span>{site.motto}</span><div><span class="footer-note">用文字记录，用时间沉淀</span><a href={href('rss.xml')} aria-label="订阅 RSS"><Icon name="rss" size={15} /><span>RSS 订阅</span></a></div></div></footer>
+    <footer class="site-footer"><p class="footer-motto">[ 学而有思 <span class="footer-heart">♥</span> 行而有记 ]</p><p>© {site.startYear} {site.title} · {site.subtitle}</p><p class="footer-links"><a href={href('rss.xml')}>RSS 订阅</a><span>·</span><a href="https://github.com/BNDong/Cnblogs-Theme-SimpleMemory" target="_blank" rel="noopener noreferrer">SimpleMemory 风格</a></p></footer>
+    <div class="floating-tools"><button class="icon-button search-toggle" aria-label="搜索文章" title="搜索文章"><Icon name="search" size={23} /></button><button class="icon-button theme-toggle" aria-label="切换深色模式" title="切换主题"><span class="sun-icon"><Icon name="sun" size={23} /></span><span class="moon-icon"><Icon name="moon" size={23} /></span></button></div>
     <button class="back-to-top icon-button" aria-label="回到顶部" hidden><Icon name="up" /></button>
     <dialog id="search-dialog" class="search-dialog" aria-label="搜索文章">
       <div class="search-field"><Icon name="search" size={22} /><input id="search-input" type="search" placeholder="搜索文章、标签或关键词…" autocomplete="off" aria-label="搜索关键词" /><button class="kbd search-close" aria-label="关闭搜索">Esc</button></div>

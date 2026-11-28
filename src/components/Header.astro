@@ -1,20 +1,27 @@
 ---
 import Icon from './Icon.astro';
 import { site, href } from '../lib/site.mjs';
-const { active = '', studio = false } = Astro.props;
-const nav = [{ path: '', label: '首页', id: 'home' }, { path: 'archives/', label: '归档', id: 'archives' }, { path: 'categories/', label: '分类', id: 'categories' }, { path: 'about/', label: '关于', id: 'about' }];
+import { getPosts, getCategories, getTags } from '../lib/posts.mjs';
+const { active = '', toc = [] } = Astro.props;
+const posts = getPosts();
+const categories = getCategories(posts);
+const tags = getTags(posts);
+const months = [...new Set(posts.map(post => post.date.slice(0, 7)))];
+const nav = [{ path: '', label: '首页', id: 'home' }, { path: 'archives/', label: '归档', id: 'archives' }, { path: 'categories/', label: '分类', id: 'categories' }, { path: 'about/', label: '关于', id: 'about' }, { path: 'rss.xml', label: '订阅', id: 'rss' }, { path: 'admin/', label: '管理 · 写文章', id: 'admin' }];
 ---
-<header class="site-header">
-  <div class="header-inner">
-    <a href={href()} class="brand" aria-label={`${site.title}首页`}><span class="brand-mark"><Icon name="book" size={23} /></span><span class="brand-title">{site.title}<span class="brand-divider">/</span><small>{site.subtitle}</small></span></a>
-    <nav class="desktop-nav" aria-label="主导航">{nav.map(item => <a href={href(item.path)} class:list={{ active: active === item.id }} aria-current={active === item.id ? 'page' : undefined}>{item.label}</a>)}</nav>
-    <div class="header-actions">
-      <button class="icon-button search-toggle" aria-label="搜索文章" title="搜索文章（Ctrl / ⌘ K）"><Icon name="search" /></button>
-      <button class="icon-button theme-toggle" aria-label="切换深色模式" title="切换主题"><span class="sun-icon"><Icon name="sun" /></span><span class="moon-icon"><Icon name="moon" /></span></button>
-      <span class="header-separator"></span>
-      <a href={href('admin/')} class:list={['button', 'button-primary', 'write-button', { 'is-current': studio }]}><Icon name="pen" size={16} /><span>写文章</span></a>
-      <button class="icon-button mobile-menu-toggle" aria-label="展开导航" aria-expanded="false"><Icon name="menu" /></button>
-    </div>
+<header class="site-header"><button id="menu-toggle" class="menu-button" aria-label="打开菜单" aria-haspopup="dialog" aria-controls="blog-menu" aria-expanded="false"><Icon name="menu" size={14} /><span>MENU</span></button></header>
+<dialog id="blog-menu" class="blog-menu" aria-label="博客菜单">
+  <button class="menu-close" aria-label="关闭菜单"><Icon name="close" size={20} /></button>
+  <div class="menu-profile" style={`background-image:url(${href('images/forest-article.jpg')})`}>
+    <a href={href('about/')} class="menu-avatar" aria-label={`关于${site.author}`}>{site.avatarText}</a>
+    <div class="menu-profile-info"><p>昵称： <a href={href('about/')}>{site.author}</a></p><p>文章： <a href={href('archives/')}>{posts.length}</a></p><p>分类： <a href={href('categories/')}>{categories.length}</a></p><p>标签： <a href={href('categories/#tags')}>{tags.length}</a></p></div>
   </div>
-  <nav class="mobile-nav" aria-label="手机导航" hidden>{nav.map(item => <a href={href(item.path)} aria-current={active === item.id ? 'page' : undefined}>{item.label}</a>)}</nav>
-</header>
+  <nav class="menu-navigation" aria-label="主导航">{nav.map(item => <a href={href(item.path)} class:list={{ active: active === item.id }} aria-current={active === item.id ? 'page' : undefined}><span>{item.label}</span></a>)}{site.github && <a href={site.github} target="_blank" rel="noopener noreferrer"><span>Github</span></a>}</nav>
+  <div class="menu-section"><h2>找找看</h2><button class="menu-search search-toggle" aria-label="搜索文章"><Icon name="search" size={15} /><span>搜索文章…</span><kbd>⌘ K</kbd></button></div>
+  {toc.length > 0 && <details class="menu-section" open><summary>文章目录</summary><ol class="toc-links">{toc.map(heading => <li><a href={`#${encodeURIComponent(heading.id)}`} data-depth={heading.depth}>{heading.text}</a></li>)}</ol></details>}
+  <details class="menu-section" open><summary>随笔分类</summary><div class="menu-list">{categories.map(category => <a href={href(`?category=${encodeURIComponent(category.name)}#posts`)}><Icon name="tag" size={13} /><span>{category.name} ({category.count})</span></a>)}</div></details>
+  <details class="menu-section" open><summary>最新随笔</summary><div class="menu-list menu-recent">{posts.slice(0, 5).map(post => <a href={href(`posts/${post.slug}/`)}><Icon name="file" size={13} /><span>{post.title}</span></a>)}</div></details>
+  <details class="menu-section" open><summary>随笔档案</summary><div class="menu-list">{months.map(month => <a href={href(`archives/#year-${month.slice(0, 4)}`)}><Icon name="calendar" size={13} /><span>{month.slice(0, 4)}年{Number(month.slice(5))}月 ({posts.filter(post => post.date.startsWith(month)).length})</span></a>)}</div></details>
+  <details class="menu-section"><summary>我的标签</summary><div class="menu-tag-list">{tags.map(tag => <a href={href(`?tag=${encodeURIComponent(tag.name)}#posts`)}>{tag.name}</a>)}</div></details>
+  <p class="menu-motto">{site.motto}</p>
+</dialog>

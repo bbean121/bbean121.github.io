@@ -4,10 +4,11 @@ const tabs = [...document.querySelectorAll('[data-category-filter]')];
 const sort = document.querySelector('#post-sort');
 const pagination = document.querySelector('#pagination');
 const tagButton = document.querySelector('#clear-tag');
-const pageSize = 6;
+const pageSize = 10;
 function render() {
   const params = new URLSearchParams(location.search);
   const category = params.get('category') || ''; const tag = params.get('tag') || '';
+  document.body.classList.toggle('has-feed-filter', Boolean(category || tag));
   const order = params.get('sort') || 'newest'; sort.value = order === 'oldest' ? order : 'newest';
   const filtered = cards.filter(card => (!category || card.dataset.category === category) && (!tag || JSON.parse(card.dataset.tags).includes(tag))).sort((a, b) => Number(b.dataset.pinned === 'true') - Number(a.dataset.pinned === 'true') || (order === 'oldest' ? 1 : -1) * a.dataset.date.localeCompare(b.dataset.date) || Number(a.dataset.index) - Number(b.dataset.index));
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));

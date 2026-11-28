@@ -11,7 +11,7 @@ const ordered = getPosts().sort((a, b) => b.date.localeCompare(a.date));
 const position = ordered.findIndex(p => p.slug === post.slug);
 const newer = ordered[position - 1]; const older = ordered[position + 1];
 ---
-<Base title={post.title} description={post.excerpt}>
+<Base title={post.title} description={post.excerpt} coverMeta={[`发表于 ${post.date}`, `${site.author}`, `约 ${post.minutes} 分钟阅读`]} coverTags={[post.category, ...post.tags]} toc={headings}>
   <div class="reading-progress" aria-hidden="true"></div>
   <main id="main" class="page-shell article-grid">
     <div class="main-column"><a class="article-back" href={href()}><Icon name="left" size={15} />返回文章列表</a>
