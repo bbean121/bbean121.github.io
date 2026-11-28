@@ -1,11 +1,9 @@
 ---
-import Icon from './Icon.astro';
-import { href, site } from '../lib/site.mjs';
-const { post, index = 0 } = Astro.props;
+import { href } from '../lib/site.mjs';
+const { post } = Astro.props;
 ---
-<article class:list={['post-card', { 'post-pinned': post.pinned }]} data-post-card data-category={post.category} data-tags={JSON.stringify(post.tags)} data-date={post.date} data-pinned={String(post.pinned)} data-index={index}>
-  <h2><a href={href(`posts/${post.slug}/`)}>{post.title}</a>{post.pinned && <span class="post-sticky">置顶</span>}</h2>
-  <div class="post-summary-meta"><span><Icon name="clock" size={13} />发表于 <time datetime={post.date}>{post.date}</time></span><span><Icon name="folder" size={13} /><a href={href(`?category=${encodeURIComponent(post.category)}#posts`)}>{post.category}</a></span><span><Icon name="book" size={13} />约 {post.minutes} 分钟阅读</span></div>
-  <p class="post-excerpt">摘要： {post.excerpt} <a class="post-read-more" href={href(`posts/${post.slug}/`)}>阅读全文</a></p>
-  <div class="post-footer-meta"><span>posted @ {post.date} {site.author}</span><span class="post-footer-tags">{post.tags.slice(0, 3).map(tag => <a href={href(`?tag=${encodeURIComponent(tag)}#posts`)}>{tag}</a>)}</span><a href={href(`admin/?edit=${encodeURIComponent(post.slug)}`)}>编辑</a></div>
+<article class="post-card">
+  <h2><a href={href(`posts/${post.slug}/`)}>{post.title}</a></h2>
+  {post.date && <time datetime={post.date}>{post.date}</time>}
+  <p>{post.excerpt}</p>
 </article>

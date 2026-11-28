@@ -1,8 +1,6 @@
 ---
 title: async / await 里的等待，究竟发生在哪里
 date: 2026-11-12
-category: 前端开发
-tags: [JavaScript, 异步, 前端]
 description: await 暂停的是当前异步函数后续的执行。把依赖关系看清楚，才能决定哪些请求可以一起发起，哪些必须按顺序进行。
 ---
 

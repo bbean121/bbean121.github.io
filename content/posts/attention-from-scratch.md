@@ -1,8 +1,6 @@
 ---
 title: 理解 Attention：从直觉到一个最小实现
 date: 2026-11-24
-category: 机器学习
-tags: [深度学习, Attention, Python]
 description: 把注意力机制理解成一次带权重的信息检索。先弄清 Query、Key、Value 各自的角色，再用几行代码走完计算过程。
 ---
 

@@ -1,16 +1,14 @@
 ---
-import Icon from './Icon.astro';
 import { site, href } from '../lib/site.mjs';
-const { home = false, title = site.title, subtitle = site.motto, meta = [], tags = [] } = Astro.props;
+const { home = false, title = site.title, date = '' } = Astro.props;
 ---
 <section class:list={['blog-cover', { 'blog-cover-home': home, 'blog-cover-inner': !home }]} aria-label={home ? '博客封面' : title}>
   <img class="cover-image" src={href(`images/${home ? 'forest-cover.jpg' : 'forest-article.jpg'}`)} alt="" fetchpriority="high" />
   <div class="cover-shade" aria-hidden="true"></div>
+  {!home && <a class="home-link" href={href()}>返回首页</a>}
   <div class="cover-copy">
     <h1>{title}</h1>
-    {meta.length ? <div class="cover-meta">{meta.map(text => <span>{text}</span>)}</div> : <p class="cover-quote">{subtitle}</p>}
-    {home && <p class="cover-signature">{site.subtitle} · 记录每一次思考</p>}
-    {tags.length > 0 && <div class="cover-tags">{tags.map((tag, i) => <a class:list={{ 'cover-category': i === 0 }} href={href(`?${i === 0 ? 'category' : 'tag'}=${encodeURIComponent(tag)}#posts`)}>{tag}</a>)}</div>}
+    {home && <p class="cover-quote">{site.motto}</p>}
+    {date && <time class="cover-date" datetime={date}>{date}</time>}
   </div>
-  {home && <><div class="cover-particles" aria-hidden="true"></div><a class="cover-scroll" href="#posts" aria-label="向下阅读文章"><Icon name="chevronDown" size={34} /></a></>}
 </section>

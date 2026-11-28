@@ -2,14 +2,8 @@
   "title": "知行",
   "subtitle": "技术手记",
   "description": "在代码与生活之间，记录每一次生长。分享技术实践、学习笔记与日常思考。",
-  "author": "知行",
-  "avatarText": "知",
-  "bio": "一个持续学习、认真记录的人。\n写代码，也写下沿途的风景。",
   "motto": "学而有思，行而有记。",
   "url": "https://bbean121.github.io",
   "base": "/",
-  "github": "https://github.com/bbean121",
-  "email": "",
-  "repository": { "owner": "bbean121", "name": "bbean121.github.io", "branch": "main" },
   "startYear": 2026
 }

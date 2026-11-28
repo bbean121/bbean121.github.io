@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "astro": "^7.4.13",
-    "dompurify": "^3.2.6",
     "highlight.js": "^11.11.1",
     "katex": "^0.18.7",
     "marked": "^16.1.2",

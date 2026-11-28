@@ -27,7 +27,7 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Verify Markdown and publishing logic
+      - name: Verify Markdown rendering
         run: npm test
       - name: Configure Pages
         id: pages

@@ -1,27 +1,39 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { parsePost, plainText, validateSlug } from './frontmatter.mjs';
-export function getPosts({ includeDrafts = false } = {}) {
-  const directory = resolve(process.cwd(), 'content/posts');
-  const posts = readdirSync(directory).filter(f => f.endsWith('.md')).map(filename => {
-    const slug = validateSlug(filename.slice(0, -3));
-    const source = readFileSync(resolve(directory, filename), 'utf8');
-    const post = parsePost(source, filename);
-    const text = plainText(post.body);
-    const chinese = (text.match(/[\u3400-\u9fff]/g) || []).length;
-    const words = (text.replace(/[\u3400-\u9fff]/g, ' ').match(/\S+/g) || []).length;
-    return { ...post, slug, source, excerpt: post.description || text.slice(0, 130),
-      minutes: Math.max(1, Math.ceil(chinese / 350 + words / 220)), text };
-  });
-  return posts.filter(p => includeDrafts || !p.draft).sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.date.localeCompare(a.date));
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
+import { parsePost, plainText } from './frontmatter.mjs';
+
+function articleFiles(directory, prefix = '') {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    if (entry.name.startsWith('.')) return [];
+    const filename = prefix + entry.name;
+    if (entry.isDirectory()) return articleFiles(join(directory, entry.name), filename + '/');
+    return entry.isFile() && /\.(?:md|markdown)$/i.test(entry.name) ? [filename] : [];
+  }).sort();
 }
-export function getCategories(posts = getPosts()) {
-  const groups = new Map();
-  for (const post of posts) groups.set(post.category, (groups.get(post.category) || 0) + 1);
-  return [...groups].map(([name, count]) => ({ name, count }));
+
+function articleSlug(filename) {
+  const stem = filename.replace(/\.(?:md|markdown)$/i, '');
+  // Preserve existing URLs; other filenames receive a stable, URL-safe name.
+  if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(stem)) return stem;
+  const readable = basename(stem).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'post';
+  const hash = createHash('sha256').update(filename).digest('hex').slice(0, 12);
+  return `${readable}-${hash}`;
 }
-export function getTags(posts = getPosts()) {
-  const groups = new Map();
-  for (const post of posts) for (const tag of post.tags) groups.set(tag, (groups.get(tag) || 0) + 1);
-  return [...groups].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }));
+
+export function getPosts(directory = resolve(process.cwd(), 'content/posts')) {
+  if (!existsSync(directory)) return [];
+  const slugs = new Set();
+  return articleFiles(directory).map(filename => {
+    const slug = articleSlug(filename);
+    if (slugs.has(slug)) throw new Error(`文章网址重复，请重命名文件：${filename}`);
+    slugs.add(slug);
+    try {
+      const post = parsePost(readFileSync(join(directory, filename), 'utf8'), basename(filename));
+      const text = plainText(post.body);
+      return { ...post, slug, filename, excerpt: post.description || text.slice(0, 130) + (text.length > 130 ? '…' : '') };
+    } catch (error) {
+      throw new Error(`${filename}：${error.message}`, { cause: error });
+    }
+  }).sort((a, b) => b.date.localeCompare(a.date) || a.filename.localeCompare(b.filename, 'zh-CN'));
 }

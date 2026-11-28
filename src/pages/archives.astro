@@ -1,8 +1,0 @@
----
-import Base from '../layouts/Base.astro';
-import { getPosts } from '../lib/posts.mjs';
-import { href } from '../lib/site.mjs';
-const posts = getPosts().sort((a, b) => b.date.localeCompare(a.date));
-const years = [...new Set(posts.map(post => post.date.slice(0, 4)))];
----
-<Base title="文章归档" active="archives"><main id="main" class="page-shell home-grid"><div class="main-column"><div class="page-intro"><span class="eyebrow"><span></span>沿着时间，回望来路</span><h1>文章归档</h1><p>共 {posts.length} 篇记录，每一篇都是一个小小的脚印。</p></div><section class="panel content-panel">{years.map(year => <><h2 class="archive-year" id={`year-${year}`}>{year}<span>{posts.filter(p => p.date.startsWith(year)).length} 篇文章</span></h2><ol class="archive-list">{posts.filter(p => p.date.startsWith(year)).map(post => <li><time datetime={post.date}>{post.date.slice(5).replace('-', '.')}</time><a href={href(`posts/${post.slug}/`)}>{post.title}</a></li>)}</ol></>)}</section></div></main></Base>

@@ -1,22 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
-import Icon from '../components/Icon.astro';
-import { getPosts, getCategories } from '../lib/posts.mjs';
+import { getPosts } from '../lib/posts.mjs';
 const posts = getPosts();
-const categories = getCategories(posts);
 ---
-<Base active="home">
-  <main id="main" class="page-shell home-grid">
-    <div class="main-column">
-      <section id="posts" class="article-section" aria-label="文章列表">
-        <div class="section-heading feed-controls"><div><h2 id="feed-title">最新文章</h2><span id="post-count">共 {posts.length} 篇</span></div><label class="sort-label"><span class="sr-only">文章排序</span><select id="post-sort"><option value="newest">最近发布</option><option value="oldest">最早发布</option></select><Icon name="chevronDown" size={14} /></label></div>
-        <div class="filter-tabs feed-controls" role="group" aria-label="按分类筛选"><button data-category-filter="" class="active">全部文章</button>{categories.map(category => <button data-category-filter={category.name}>{category.name}</button>)}<button id="clear-tag" class="tag-filter-clear" hidden></button></div>
-        <div id="post-list" class="post-list">{posts.map((post, index) => <PostCard post={post} index={index} />)}</div>
-        <div id="feed-empty" class="empty-state panel" hidden><Icon name="search" size={30} /><h3>还没有找到相关文章</h3><p>换个分类看看，新的记录也在路上。</p><button id="reset-filter" class="button button-secondary">查看全部文章</button></div>
-        <nav id="pagination" class="pagination" aria-label="文章分页"></nav>
-      </section>
-    </div>
+<Base home>
+  <main id="main" class="page-shell">
+    <section id="posts" aria-label="文章列表">
+      {posts.map(post => <PostCard post={post} />)}
+      {!posts.length && <p class="empty-state">暂时还没有文章。</p>}
+    </section>
   </main>
-  <script src="../scripts/feed.js"></script>
 </Base>

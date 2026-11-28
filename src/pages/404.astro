@@ -1,6 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
 import { href } from '../lib/site.mjs';
 ---
-<Base title="这一页还没有写下" noindex><main id="main" class="page-shell"><div class="empty-state panel" style="max-width:680px;margin:50px auto"><Icon name="leaf" size={40} /><p class="eyebrow">404 · 页面未找到</p><h1>这一页，还没有写下。</h1><p>地址可能变了，也可能故事还在路上。</p><a href={href()} class="button button-primary">回到首页</a></div></main></Base>
+<Base title="文章未找到" noindex>
+  <main id="main" class="page-shell empty-state">
+    <p>这篇文章可能已移动或删除。</p>
+    <a class="back-link" href={href()}>返回文章列表</a>
+  </main>
+</Base>
